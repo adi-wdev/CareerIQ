@@ -82,6 +82,27 @@ def test_skill_categorization():
 
     print("Skill categorization test passed!")
 
+def test_modern_web_and_ai_technology_extraction():
+
+    text = """
+    Developed an application using TypeScript,
+    React, Node.js, Express, SQLite,
+    Gemini API and OpenAI API.
+    """
+
+    skills = extract_skills(text)
+
+    expected = {
+        "TypeScript",
+        "React",
+        "Node.js",
+        "Express.js",
+        "SQLite",
+        "Gemini API",
+        "OpenAI API"
+    }
+
+    assert expected.issubset(set(skills))
 
 test_basic_skill_extraction()
 test_case_insensitive_extraction()
@@ -89,3 +110,4 @@ test_linux_extraction()
 test_unknown_text()
 test_duplicate_prevention()
 test_skill_categorization()
+test_modern_web_and_ai_technology_extraction()

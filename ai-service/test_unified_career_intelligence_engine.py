@@ -164,7 +164,7 @@ def test_engine_identity():
         "CareerIQ Unified Career Intelligence"
     )
 
-    assert engine.ENGINE_VERSION == "1.1"
+    assert engine.ENGINE_VERSION == "1.2"
 
 
 # ==================================================

@@ -4,7 +4,7 @@ CareerIQ Unified Career Intelligence Engine
 Connects existing CareerIQ intelligence systems into
 one unified, role-specific candidate assessment.
 
-Engine Version: 1.1
+Engine Version: 1.2
 
 This module orchestrates existing engines.
 It does not independently verify candidate claims.
@@ -31,9 +31,17 @@ from achievement_intelligence_engine import (
     run_achievement_intelligence
 )
 
+from project_intelligence_model import (
+    ProjectRecord,
+    ProjectIntelligenceProfile,
+)
+
+from project_intelligence_engine import (
+    ProjectIntelligenceEngine,
+)
 
 ENGINE_NAME = "CareerIQ Unified Career Intelligence"
-ENGINE_VERSION = "1.1"
+ENGINE_VERSION = "1.2"
 
 
 ACCURACY_NOTICE = (
@@ -45,6 +53,96 @@ ACCURACY_NOTICE = (
     "probabilities or guarantees of job readiness."
 )
 
+# ==================================================
+# PROJECT INTELLIGENCE INTEGRATION
+# ==================================================
+
+def analyze_project_intelligence(extracted_projects):
+    """
+    Run Project Intelligence on projects extracted from the resume.
+
+    Supports both legacy extracted project dictionaries and
+    the structured ProjectRecord input format.
+
+    Project results remain separate from resume-derived
+    skill evidence and career-readiness calculations.
+    """
+
+    if not extracted_projects:
+        extracted_projects = []
+
+    if not isinstance(extracted_projects, list):
+        raise ValueError("extracted_projects must be a list.")
+
+    project_records = []
+
+    for project in extracted_projects:
+
+        if not isinstance(project, dict):
+            continue
+
+        project_name = (
+            project.get("project_name")
+            or project.get("name")
+        )
+
+        if not project_name:
+            continue
+
+        description = project.get("description", [])
+
+        if isinstance(description, str):
+            description = [description]
+
+        technologies = project.get("technologies", [])
+
+        if isinstance(technologies, str):
+            technologies = [technologies]
+
+        normalized_project = {
+            "project_name": project_name,
+            "title_provided": project.get(
+                "title_provided",
+                True,
+            ),
+            "description": description or [],
+            "technologies": technologies or [],
+            "evidence": project.get("evidence", []) or [],
+        }
+
+        if project.get("project_id"):
+            normalized_project["project_id"] = project["project_id"]
+
+        project_records.append(
+            ProjectRecord.model_validate(normalized_project)
+        )
+
+    profile = ProjectIntelligenceProfile(
+        projects=project_records
+    )
+
+    project_results = ProjectIntelligenceEngine().analyze_profile(
+        profile
+    )
+
+    return {
+        "engine": "Project Intelligence",
+        "engine_version": getattr(
+            ProjectIntelligenceEngine,
+            "ENGINE_VERSION",
+            "1.0",
+        ),
+        "profile_id": str(profile.profile_id),
+        "project_count": len(project_results),
+        "projects": [
+            project.model_dump(mode="json")
+            if hasattr(project, "model_dump")
+            else project
+            for project in project_results
+        ],
+        "independently_verified": False,
+        "human_review_required": True,
+    }
 
 # ==================================================
 # INPUT VALIDATION
@@ -1410,11 +1508,23 @@ def generate_unified_career_intelligence(
         target_roles=[target_role]
     )
 
-    # 4. Candidate Intelligence
+    # 4. Project Intelligence
+
+    extracted_projects = (
+        legacy_profile.get("projects", []) or []
+    )
+
+    project_intelligence = analyze_project_intelligence(
+        extracted_projects
+    )
+
+    # 5. Candidate Intelligence
 
     candidate_intelligence = generate_candidate_intelligence(
         structured_profile
     )
+
+
 
     # 5. Career Readiness
 
@@ -1565,6 +1675,8 @@ def generate_unified_career_intelligence(
         "candidate_overview": candidate_overview,
 
         "candidate_intelligence": candidate_intelligence,
+
+        "project_intelligence": project_intelligence,
 
         "career_readiness": career_readiness,
 

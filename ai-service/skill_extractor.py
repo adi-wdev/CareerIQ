@@ -30,6 +30,11 @@ SKILL_ALIASES = {
     "Flask": ["flask"],
     "Django": ["django"],
     "TensorFlow": ["tensorflow", "tf"],
+    "TypeScript": ["typescript"],
+    "Express.js": ["express.js", "express"],
+    "SQLite": ["sqlite", "sqlite3"],
+    "Gemini API": ["gemini api"],
+    "OpenAI API": ["openai api"],
     "PyTorch": ["pytorch", "torch"]
 }
 
@@ -60,16 +65,19 @@ def extract_skills(text: str):
 # Skill Categories
 SKILL_CATEGORIES = {
     "Programming": [
-        "Java", "Python", "JavaScript", "C++", "Kotlin", "PHP"
+        "Java", "Python", "JavaScript", "TypeScript",
+        "C++", "Kotlin", "PHP"
     ],
     "Frontend": [
         "HTML", "CSS", "React", "Angular", "Vue.js"
     ],
     "Backend": [
-        "Spring Boot", "Node.js", "Flask", "Django"
+        "Spring Boot", "Node.js", "Express.js",
+        "Flask", "Django"
     ],
     "Database": [
-        "SQL", "PostgreSQL", "MySQL", "MongoDB", "Redis"
+        "SQL", "PostgreSQL", "MySQL", "SQLite",
+        "MongoDB", "Redis"
     ],
     "Cloud & DevOps": [
         "Linux",
@@ -78,7 +86,8 @@ SKILL_CATEGORIES = {
         "AWS"
     ],
     "AI/ML": [
-        "Machine Learning", "TensorFlow", "PyTorch"
+        "Machine Learning", "TensorFlow", "PyTorch",
+        "Gemini API", "OpenAI API"
     ]
 }
 
