@@ -354,7 +354,7 @@ class ProjectQualityAssessor:
 
         explanations = {}
 
-        if scores["technical_depth"] >= 15:
+        if scores["technical_depth"] >= 70:
             explanations["technical_depth"] = (
                 "The description identifies multiple technical "
                 "components or implementation concepts."
@@ -370,7 +370,7 @@ class ProjectQualityAssessor:
                 "were identified."
             )
 
-        if scores["functionality_clarity"] >= 15:
+        if scores["functionality_clarity"] >= 70:
             explanations["functionality_clarity"] = (
                 "The project description provides several details "
                 "about its functionality."
@@ -408,7 +408,7 @@ class ProjectQualityAssessor:
                 "the project description."
             )
 
-        if scores["evidence_completeness"] >= 15:
+        if scores["evidence_completeness"] >= 70:
             explanations["evidence_completeness"] = (
                 "The project includes several useful information "
                 "and evidence elements."
@@ -448,7 +448,7 @@ class ProjectQualityAssessor:
         return [
             explanations[name]
             for name, score in scores.items()
-            if score >= 15
+            if score >= 70
         ]
 
     @staticmethod
@@ -460,5 +460,5 @@ class ProjectQualityAssessor:
         return [
             explanations[name]
             for name, score in scores.items()
-            if score < 10
+            if score < 70
         ]

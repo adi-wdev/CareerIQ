@@ -275,3 +275,31 @@ def test_duplicate_descriptions_do_not_inflate_scores(assessor):
     result_two = assessor.assess_project(project_two)
 
     assert result_one.total_score == result_two.total_score
+
+def test_functionality_score_65_is_an_improvement(assessor):
+    project = ProjectRecord(
+        project_name="Functionality Threshold Test",
+        description=[
+            "Built an application.",
+            "Used Python.",
+            "Created application modules.",
+        ],
+        technologies=["Python"],
+    )
+
+    result = assessor.assess_project(project)
+
+    functionality = next(
+        dimension
+        for dimension in result.dimensions
+        if dimension.name == "functionality_clarity"
+    )
+
+    assert functionality.score == 65
+
+    assert "Some project functionality" in (
+        functionality.explanation
+    )
+
+    assert functionality.explanation in result.improvement_areas
+    assert functionality.explanation not in result.strengths

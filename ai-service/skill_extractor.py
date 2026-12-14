@@ -35,6 +35,7 @@ SKILL_ALIASES = {
     "SQLite": ["sqlite", "sqlite3"],
     "Gemini API": ["gemini api"],
     "OpenAI API": ["openai api"],
+    "FastAPI": ["fastapi"],
     "PyTorch": ["pytorch", "torch"]
 }
 
@@ -73,7 +74,7 @@ SKILL_CATEGORIES = {
     ],
     "Backend": [
         "Spring Boot", "Node.js", "Express.js",
-        "Flask", "Django"
+        "Flask", "Django", "FastAPI"
     ],
     "Database": [
         "SQL", "PostgreSQL", "MySQL", "SQLite",

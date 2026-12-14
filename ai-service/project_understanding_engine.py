@@ -16,6 +16,9 @@ PROJECT_TYPE_KEYWORDS = {
         "artificial intelligence",
         "ai-powered",
         "ai powered",
+        "ai application",
+        "ai-based application",
+        "ai powered application",
         "natural language processing",
         "nlp",
         "neural network",
@@ -29,7 +32,6 @@ PROJECT_TYPE_KEYWORDS = {
         "full-stack",
         "full stack",
         "frontend",
-        "backend",
         "user interface",
         "browser",
     ],
@@ -246,14 +248,30 @@ class ProjectUnderstandingEngine:
         if not text:
             return "Unclassified"
 
+        # Normalize text to make keyword matching case-insensitive.
+        text = text.casefold()
+
         matched_types = []
 
         for project_type, keywords in PROJECT_TYPE_KEYWORDS.items():
-            if any(keyword in text for keyword in keywords):
+            if any(keyword.casefold() in text for keyword in keywords):
                 matched_types.append(project_type)
 
         if not matched_types:
             return "Unclassified"
+
+        # AI applications may expose APIs without being hybrid projects.
+        if "AI/ML Application" in matched_types:
+            application_types = {
+                "Web Application",
+                "Mobile Application",
+                "Desktop Application",
+            }
+
+            if application_types.intersection(matched_types):
+                return "Hybrid / Multiple Types"
+
+            return "AI/ML Application"
 
         if len(matched_types) > 1:
             return "Hybrid / Multiple Types"

@@ -37,8 +37,8 @@ from achievement_progress_tracker import track_achievement_progress
 logger = logging.getLogger(__name__)
 
 app = FastAPI(
-    title="AI Resume Analyzer",
-    description="Python AI service for resume analysis",
+    title="CareerIQ - AI Career Intelligence Platform",
+    description="AI service for the CareerIQ AI Career Intelligence Platform",
     version="1.0.0"
 )
 
@@ -216,7 +216,7 @@ class UnifiedCareerIntelligenceResponse(BaseModel):
 @app.get("/")
 def home():
     return {
-        "message": "Welcome to AI Resume Analyzer AI Service",
+        "message": "Welcome to CareerIQ AI Career Intelligence Platform",
         "status": "Running"
     }
 
@@ -279,7 +279,7 @@ async def upload_resume(file: UploadFile = File(...)):
 def health_check():
     return {
         "status": "healthy",
-        "service": "AI Resume Analyzer"
+        "service": "CareerIQ AI Service"
     }
 
 
@@ -822,7 +822,7 @@ def get_achievement_session_api(session_id: str):
 @app.get("/about")
 def about():
     return {
-        "project": "AI Resume Analyzer",
+        "project": "CareerIQ - AI Career Intelligence Platform",
         "developer": "Kumar Aditya",
         "technology": "Python and FastAPI",
         "version": "1.0"

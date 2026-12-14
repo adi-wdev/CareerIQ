@@ -222,3 +222,18 @@ def test_hybrid_project_classification(engine):
     result = engine.understand_project(project)
 
     assert result.project_type == "Hybrid / Multiple Types"
+
+
+def test_ai_application_classification(engine):
+    project = ProjectRecord(
+        project_name="AI Career Assistant",
+        description=[
+            "Built a Python-based AI application using FastAPI.",
+            "Implemented text processing and skill extraction.",
+        ],
+        technologies=["Python", "FastAPI"],
+    )
+
+    result = engine.understand_project(project)
+
+    assert result.project_type == "AI/ML Application"

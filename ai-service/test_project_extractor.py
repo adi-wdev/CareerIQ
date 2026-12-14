@@ -51,3 +51,17 @@ def test_action_led_description_without_title_is_preserved():
     assert {"Java", "Spring Boot", "PostgreSQL", "Git"}.issubset(
         set(result[0]["technologies"])
     )
+
+
+def test_fastapi_is_extracted_from_project_description():
+
+    result = extract_projects({
+        "projects": [
+            "AI Career Assistant",
+            "Built a Python-based AI application using FastAPI.",
+        ]
+    })
+
+    assert len(result) == 1
+    assert "Python" in result[0]["technologies"]
+    assert "FastAPI" in result[0]["technologies"]

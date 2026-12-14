@@ -104,6 +104,20 @@ def test_modern_web_and_ai_technology_extraction():
 
     assert expected.issubset(set(skills))
 
+
+def test_fastapi_extraction():
+    skills = extract_skills(
+        "Developed a backend application using FastAPI."
+    )
+
+    assert "FastAPI" in skills
+
+
+def test_fastapi_backend_categorization():
+    result = categorize_skills(["Python", "FastAPI"])
+
+    assert "FastAPI" in result["Backend"]
+
 test_basic_skill_extraction()
 test_case_insensitive_extraction()
 test_linux_extraction()
@@ -111,3 +125,5 @@ test_unknown_text()
 test_duplicate_prevention()
 test_skill_categorization()
 test_modern_web_and_ai_technology_extraction()
+test_fastapi_extraction()
+test_fastapi_backend_categorization()

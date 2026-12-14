@@ -58,8 +58,9 @@ class ProjectImprovementEngine:
             "title": "Clarify project functionality",
 
             "rationale": (
-                "The project description does not sufficiently "
-                "explain what the application or system actually does."
+                "The project description contains some functionality "
+                "details, but additional clarity would help explain "
+                "the system's main purpose and behavior."
             ),
 
             "actions": [
