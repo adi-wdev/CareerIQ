@@ -348,3 +348,33 @@ def test_invalid_project_input_is_rejected(engine):
     with pytest.raises(ValueError):
 
         engine.analyze_project("invalid project")
+
+def test_supports_categorized_technical_components(engine):
+
+    project = {
+        "project_id": "project-006",
+        "project_name": "AI Project",
+        "description": [],
+        "technologies": [],
+    }
+
+    understanding = {
+        "project_id": "project-006",
+        "technical_components": {
+            "Backend": ["FastAPI backend"],
+            "Database": ["PostgreSQL database"],
+        },
+    }
+
+    result = engine.analyze_project(
+        project,
+        understanding=understanding,
+    )
+
+    names = [
+        skill.skill_name
+        for skill in result.skills
+    ]
+
+    assert "FastAPI" in names
+    assert "PostgreSQL" in names

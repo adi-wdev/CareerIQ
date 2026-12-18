@@ -495,6 +495,24 @@ class ProjectPresentationEngine:
             [],
         )
 
+        # Support both category-based dictionaries and lists.
+        if isinstance(components, dict):
+
+            flattened = []
+
+            for value in components.values():
+
+                if isinstance(value, list):
+                    flattened.extend(value)
+
+                else:
+                    flattened.append(value)
+
+            components = flattened
+
+        if not isinstance(components, list):
+            components = []
+
         for component in components:
 
             if isinstance(component, str):

@@ -231,6 +231,17 @@ class ProjectSkillIntelligenceEngine:
     @staticmethod
     def _clean_text_list(values):
 
+        if isinstance(values, dict):
+            flattened = []
+
+            for value in values.values():
+                if isinstance(value, list):
+                    flattened.extend(value)
+                else:
+                    flattened.append(value)
+
+            values = flattened
+
         if not isinstance(values, list):
             return []
 

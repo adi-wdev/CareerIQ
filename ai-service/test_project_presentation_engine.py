@@ -291,3 +291,28 @@ def test_bullet_count_matches(
     assert result.total_bullets == len(
         result.resume_bullets
     )
+
+def test_generates_highlights_from_categorized_components(
+    engine,
+    project,
+    evidence,
+):
+
+    understanding = {
+        "project_id": project["project_id"],
+        "project_type": "Web Application",
+        "purpose": "A web application.",
+        "technical_components": {
+            "Backend": ["FastAPI backend"],
+            "Database": ["PostgreSQL database"],
+        },
+    }
+
+    result = engine.generate_presentation(
+        project,
+        evidence=evidence,
+        understanding=understanding,
+    )
+
+    assert "FastAPI backend" in result.technical_highlights
+    assert "PostgreSQL database" in result.technical_highlights

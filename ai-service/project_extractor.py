@@ -6,13 +6,22 @@ from skill_extractor import extract_skills
 
 
 ACTION_START_PATTERN = re.compile(
-    r"^(?:develop(?:ed|ing)?|build(?:ing)?|built|creat(?:ed|ing)|"
-    r"implement(?:ed|ing)|design(?:ed|ing)|deploy(?:ed|ing)|"
+    r"^(?:"
+    r"develop(?:ed|ing)?|build(?:ing)?|built|"
+    r"creat(?:ed|ing)|implement(?:ed|ing)|"
+    r"design(?:ed|ing)|deploy(?:ed|ing)|"
     r"us(?:ed|ing)|work(?:ed|ing)|integrat(?:ed|ing)|"
-    r"automat(?:ed|ing)|optimiz(?:ed|ing)|manag(?:ed|ing)|"
-    r"maintain(?:ed|ing)|construct(?:ed|ing)|establish(?:ed|ing)|"
+    r"automat(?:ed|ing)|optimiz(?:ed|ing)|optimis(?:ed|ing)|"
+    r"improv(?:ed|ing)|increas(?:ed|ing)|reduc(?:ed|ing)|"
+    r"sav(?:ed|ing)|process(?:ed|ing)|handl(?:ed|ing)|"
+    r"achiev(?:ed|ing)|measur(?:ed|ing)|"
+    r"manag(?:ed|ing)|maintain(?:ed|ing)|"
+    r"construct(?:ed|ing)|establish(?:ed|ing)|"
     r"engineer(?:ed|ing)|programm(?:ed|ing)|"
-    r"leverag(?:ed|ing)|support(?:ed|ing))\b",
+    r"leverag(?:ed|ing)|support(?:ed|ing)|"
+    r"configur(?:ed|ing)|"
+    r"test(?:ed|ing)|analyz(?:ed|ing)|analys(?:ed|ing)"
+    r")\b",
     re.IGNORECASE,
 )
 

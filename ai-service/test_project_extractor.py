@@ -65,3 +65,37 @@ def test_fastapi_is_extracted_from_project_description():
     assert len(result) == 1
     assert "Python" in result[0]["technologies"]
     assert "FastAPI" in result[0]["technologies"]
+
+
+def test_improvement_statement_stays_separate():
+
+    result = extract_projects({
+        "projects": [
+            "Inventory Management API",
+            "Developed REST APIs using Java and Spring Boot.",
+            "Implemented PostgreSQL database operations.",
+            "Improved API response time by 30%.",
+            "Reduced unnecessary database queries by 20%.",
+        ]
+    })
+
+    assert len(result) == 1
+
+    descriptions = result[0]["description"]
+
+    assert len(descriptions) == 4
+
+    assert (
+        "Implemented PostgreSQL database operations."
+        in descriptions
+    )
+
+    assert (
+        "Improved API response time by 30%."
+        in descriptions
+    )
+
+    assert (
+        "Reduced unnecessary database queries by 20%."
+        in descriptions
+    )
