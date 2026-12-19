@@ -19,7 +19,7 @@ from project_presentation_model import (
 
 class ProjectPresentationEngine:
 
-    ENGINE_VERSION = "1.0"
+    ENGINE_VERSION = "1.1"
 
     ACTION_VERBS = {
         "built",
@@ -186,10 +186,12 @@ class ProjectPresentationEngine:
         # --------------------------------------------------
 
         score = self._calculate_presentation_score(
-            descriptions,
-            technologies,
-            resume_bullets,
-            technical_highlights,
+            descriptions=descriptions,
+            technologies=technologies,
+            bullets=resume_bullets,
+            technical_highlights=technical_highlights,
+            evidence=evidence,
+            assessment=assessment,
         )
 
         quality = self._classify_quality(score)
@@ -414,8 +416,8 @@ class ProjectPresentationEngine:
                         description
                     ],
                     evidence_supported=(
-                        description in evidence_descriptions
-                        or not evidence_descriptions
+                        bool(evidence_descriptions)
+                        and description in evidence_descriptions
                     ),
                 )
             )
@@ -544,32 +546,391 @@ class ProjectPresentationEngine:
     # Quality scoring
     # --------------------------------------------------
 
+        # --------------------------------------------------
+        # Quality scoring
+    # --------------------------------------------------
+
     @staticmethod
+    def _get_assessment_scores(assessment):
+
+        scores = {}
+
+        for dimension in assessment.get("dimensions", []):
+
+            if not isinstance(dimension, dict):
+                continue
+
+            name = dimension.get("name")
+            score = dimension.get("score")
+
+            if (
+                isinstance(name, str)
+                and isinstance(score, (int, float))
+                and 0 <= score <= 100
+            ):
+                scores[name] = score
+
+        return scores
+
+    @staticmethod
+    def _has_quantified_outcome(text):
+
+        return bool(
+            re.search(
+                r"\b\d+(?:\.\d+)?\s*(?:"
+                r"%|"
+                r"percent\b|"
+                r"ms\b|"
+                r"milliseconds\b|"
+                r"seconds\b|"
+                r"minutes\b|"
+                r"hours\b|"
+                r"users\b|"
+                r"records\b|"
+                r"requests\b"
+                r")",
+                text,
+                re.IGNORECASE,
+            )
+        )
+
+    def _score_description_quality(
+        self,
+        descriptions,
+        assessment_scores,
+    ):
+
+        functionality = assessment_scores.get(
+            "functionality_clarity"
+        )
+
+        completeness = assessment_scores.get(
+            "evidence_completeness"
+        )
+
+        if functionality is not None and completeness is not None:
+
+            return round(
+                functionality * 0.7
+                + completeness * 0.3
+            )
+
+        if not descriptions:
+            return 0
+
+        scores = []
+
+        for description in descriptions:
+
+            words = description.split()
+
+            length_score = min(
+                len(words) * 5,
+                100,
+            )
+
+            starts_with_action = bool(
+                re.match(
+                    r"^(built|developed|designed|implemented|"
+                    r"created|engineered|integrated|automated|"
+                    r"optimized|configured|deployed|analyzed|"
+                    r"analysed|managed|programmed|tested|"
+                    r"refactored)\b",
+                    description,
+                    re.IGNORECASE,
+                )
+            )
+
+            action_score = 25 if starts_with_action else 0
+
+            scores.append(
+                min(
+                    round(length_score * 0.75 + action_score),
+                    100,
+                )
+            )
+
+        return round(sum(scores) / len(scores))
+
+    @staticmethod
+    def _score_technical_depth(
+        descriptions,
+        technical_highlights,
+        assessment_scores,
+    ):
+
+        assessed_score = assessment_scores.get(
+            "technical_depth"
+        )
+
+        if assessed_score is not None:
+            return round(assessed_score)
+
+        combined_text = " ".join(
+            descriptions + technical_highlights
+        ).casefold()
+
+        technical_signals = {
+            "api",
+            "database",
+            "architecture",
+            "authentication",
+            "authorization",
+            "integration",
+            "algorithm",
+            "deployment",
+            "optimization",
+            "model",
+            "pipeline",
+            "backend",
+            "frontend",
+            "testing",
+            "encryption",
+            "microservice",
+            "caching",
+        }
+
+        matches = sum(
+            1
+            for signal in technical_signals
+            if signal in combined_text
+        )
+
+        return min(matches * 15, 100)
+
+    @staticmethod
+    def _score_implementation_evidence(
+        evidence,
+        bullets,
+        assessment_scores,
+    ):
+
+        assessed_score = assessment_scores.get(
+            "contribution_evidence"
+        )
+
+        if assessed_score is not None:
+            return round(assessed_score)
+
+        evidence_items = evidence.get(
+            "evidence_items",
+            [],
+        )
+
+        relevant_categories = {
+            "technical_contribution",
+            "implementation_activity",
+        }
+
+        supported_items = set()
+
+        for item in evidence_items:
+
+            if not isinstance(item, dict):
+                continue
+
+            category = item.get("category")
+
+            if category in relevant_categories:
+
+                text = item.get("supporting_text", "")
+
+                if isinstance(text, str) and text.strip():
+                    supported_items.add(text.strip().casefold())
+
+        if supported_items:
+            return min(len(supported_items) * 30, 100)
+
+        action_bullets = sum(
+            1
+            for bullet in bullets
+            if bullet.category in {
+                "IMPLEMENTATION",
+                "TECHNICAL_IMPLEMENTATION",
+            }
+        )
+
+        # Without evidence records, generated bullets provide
+        # limited documentation evidence only.
+        return min(action_bullets * 15, 45)
+
+    def _score_measurable_impact(
+        self,
+        descriptions,
+        evidence,
+        assessment_scores,
+    ):
+
+        assessed_score = assessment_scores.get(
+            "measurable_impact"
+        )
+
+        if assessed_score is not None:
+            return round(assessed_score)
+
+        outcomes = set()
+
+        for outcome in evidence.get(
+            "measurable_outcomes",
+            [],
+        ):
+
+            if isinstance(outcome, str) and outcome.strip():
+                outcomes.add(outcome.strip())
+
+        for item in evidence.get("evidence_items", []):
+
+            if not isinstance(item, dict):
+                continue
+
+            if item.get("category") == "measurable_outcome":
+
+                text = item.get("supporting_text", "")
+
+                if isinstance(text, str) and text.strip():
+                    outcomes.add(text.strip())
+
+        # Fallback to explicitly documented outcome statements.
+        if not outcomes:
+
+            outcome_signals = {
+                "improved",
+                "reduced",
+                "increased",
+                "decreased",
+                "accelerated",
+                "optimized",
+                "optimised",
+                "saved",
+            }
+
+            for description in descriptions:
+
+                words = set(description.casefold().split())
+
+                if words.intersection(outcome_signals):
+                    outcomes.add(description)
+
+        if not outcomes:
+            return 0
+
+        quantified = sum(
+            self._has_quantified_outcome(outcome)
+            for outcome in outcomes
+        )
+
+        score = 25 + min(quantified * 75, 75)
+
+        return min(score, 100)
+
+    def _score_resume_presentation(
+        self,
+        bullets,
+    ):
+
+        if not bullets:
+            return 0
+
+        bullet_scores = []
+
+        for bullet in bullets:
+
+            text = bullet.text.strip()
+
+            words = text.split()
+
+            score = 0
+
+            if len(words) >= 8:
+                score += 35
+
+            if bullet.category in {
+                "IMPLEMENTATION",
+                "TECHNICAL_IMPLEMENTATION",
+            }:
+                score += 30
+
+            if self._has_quantified_outcome(text):
+                score += 20
+
+            if bullet.evidence_supported:
+                score += 15
+
+            bullet_scores.append(min(score, 100))
+
+        return round(
+            sum(bullet_scores) / len(bullet_scores)
+        )
+
     def _calculate_presentation_score(
+        self,
         descriptions,
         technologies,
         bullets,
         technical_highlights,
+        evidence=None,
+        assessment=None,
     ):
 
-        score = 0
+        evidence = evidence or {}
+        assessment = assessment or {}
 
-        if descriptions:
-            score += 25
+        assessment_scores = self._get_assessment_scores(
+            assessment
+        )
 
-        if len(descriptions) >= 2:
-            score += 15
+        # Technologies are deliberately not awarded points
+        # merely because they appear in a technology list.
 
-        if technologies:
-            score += 20
+        dimension_scores = {
+            "description_quality": (
+                self._score_description_quality(
+                    descriptions,
+                    assessment_scores,
+                )
+            ),
+            "technical_depth": (
+                self._score_technical_depth(
+                    descriptions,
+                    technical_highlights,
+                    assessment_scores,
+                )
+            ),
+            "implementation_evidence": (
+                self._score_implementation_evidence(
+                    evidence,
+                    bullets,
+                    assessment_scores,
+                )
+            ),
+            "measurable_impact": (
+                self._score_measurable_impact(
+                    descriptions,
+                    evidence,
+                    assessment_scores,
+                )
+            ),
+            "resume_presentation": (
+                self._score_resume_presentation(
+                    bullets,
+                )
+            ),
+        }
 
-        if bullets:
-            score += 20
+        weights = {
+            "description_quality": 20,
+            "technical_depth": 25,
+            "implementation_evidence": 20,
+            "measurable_impact": 20,
+            "resume_presentation": 15,
+        }
 
-        if technical_highlights:
-            score += 20
+        score = sum(
+            dimension_scores[name] * weights[name]
+            for name in weights
+        ) / 100
 
-        return min(score, 100)
+        return round(min(score, 100))
 
     @staticmethod
     def _classify_quality(score):

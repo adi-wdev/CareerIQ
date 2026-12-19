@@ -278,7 +278,7 @@ def test_engine_version_is_present(
 
     result = engine.generate_presentation(project)
 
-    assert result.engine_version == "1.0"
+    assert result.engine_version == "1.1"
 
 
 def test_bullet_count_matches(
@@ -316,3 +316,137 @@ def test_generates_highlights_from_categorized_components(
 
     assert "FastAPI backend" in result.technical_highlights
     assert "PostgreSQL database" in result.technical_highlights
+
+
+def test_weak_project_presentation_scores_lower_than_strong_project(
+    engine,
+):
+
+    weak_project = {
+        "project_id": "weak-001",
+        "project_name": "Basic Application",
+        "description": [
+            "Built an application.",
+        ],
+        "technologies": [
+            "Python",
+            "FastAPI",
+            "PostgreSQL",
+        ],
+    }
+
+    strong_project = {
+        "project_id": "strong-001",
+        "project_name": "Performance Optimization API",
+        "description": [
+            "Developed REST APIs using FastAPI.",
+            "Implemented PostgreSQL query optimization.",
+            "Reduced API response time by 40%.",
+        ],
+        "technologies": [
+            "Python",
+            "FastAPI",
+            "PostgreSQL",
+        ],
+    }
+
+    strong_evidence = {
+        "project_id": "strong-001",
+        "evidence_items": [
+            {
+                "category": "technical_contribution",
+                "supporting_text": (
+                    "Implemented PostgreSQL query optimization."
+                ),
+            },
+            {
+                "category": "implementation_activity",
+                "supporting_text": (
+                    "Developed REST APIs using FastAPI."
+                ),
+            },
+            {
+                "category": "measurable_outcome",
+                "supporting_text": (
+                    "Reduced API response time by 40%."
+                ),
+            },
+        ],
+        "measurable_outcomes": [
+            "Reduced API response time by 40%."
+        ],
+    }
+
+    strong_assessment = {
+        "project_id": "strong-001",
+        "dimensions": [
+            {"name": "technical_depth", "score": 90},
+            {"name": "functionality_clarity", "score": 85},
+            {"name": "contribution_evidence", "score": 90},
+            {"name": "measurable_impact", "score": 95},
+            {"name": "evidence_completeness", "score": 90},
+        ],
+    }
+
+    weak_result = engine.generate_presentation(
+        weak_project
+    )
+
+    strong_result = engine.generate_presentation(
+        strong_project,
+        evidence=strong_evidence,
+        assessment=strong_assessment,
+    )
+
+    assert (
+        strong_result.presentation_score
+        > weak_result.presentation_score
+    )
+
+
+def test_technology_list_alone_does_not_establish_technical_depth(
+    engine,
+):
+
+    project = {
+        "project_id": "tech-001",
+        "project_name": "Basic Project",
+        "description": [
+            "Built a basic application.",
+        ],
+        "technologies": [
+            "Python",
+            "FastAPI",
+            "PostgreSQL",
+            "Docker",
+        ],
+    }
+
+    result = engine.generate_presentation(project)
+
+    assert result.presentation_score < 75
+
+
+def test_presentation_uses_existing_assessment_dimensions(
+    engine,
+    project,
+):
+
+    assessment = {
+        "project_id": project["project_id"],
+        "dimensions": [
+            {"name": "technical_depth", "score": 90},
+            {"name": "functionality_clarity", "score": 80},
+            {"name": "contribution_evidence", "score": 85},
+            {"name": "measurable_impact", "score": 70},
+            {"name": "evidence_completeness", "score": 90},
+        ],
+    }
+
+    result = engine.generate_presentation(
+        project,
+        assessment=assessment,
+    )
+
+    assert result.presentation_score > 0
+    assert result.engine_version == "1.1"
